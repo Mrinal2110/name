@@ -30,14 +30,12 @@ class MFCCExtractor(
     val lifter: Int = 22,
     /**
      * Log compression floor relative to the utterance's loudest frame (dB). Clamps the low-energy
-     * mel bins that noise fills in, so clean templates and noisy calls look alike. null = off.
+     * mel bins that noise fills in, so clean templates and noisy calls look alike.
      */
-    val dynamicRangeDb: Float? = 30f,
-    /** Drop c0 (overall loudness); DTW then compares spectral shape only. */
-    val dropC0: Boolean = true,
+    val dynamicRangeDb: Float = 30f,
 ) {
-    /** Number of values per output frame. */
-    val dim get() = if (dropC0) numCoeffs - 1 else numCoeffs
+    /** Values per output frame: c0 (overall loudness) is dropped, so DTW compares spectral shape only. */
+    val dim get() = numCoeffs - 1
     val frameLen = sampleRate * frameMs / 1000
     val hopLen = sampleRate * hopMs / 1000
 
@@ -47,7 +45,7 @@ class MFCCExtractor(
         val scale = if (k == 0) sqrt(1.0 / numFilters) else sqrt(2.0 / numFilters)
         FloatArray(numFilters) { n -> (scale * cos(PI * k * (n + 0.5) / numFilters)).toFloat() }
     }
-    private val lift = FloatArray(numCoeffs) { if (lifter <= 0) 1f else (1 + lifter / 2.0 * sin(PI * it / lifter)).toFloat() }
+    private val lift = FloatArray(numCoeffs) { (1 + lifter / 2.0 * sin(PI * it / lifter)).toFloat() }
 
     private fun hzToMel(hz: Double) = 2595.0 * log10(1 + hz / 700.0)
     private fun melToHz(mel: Double) = 700.0 * (10.0.pow(mel / 2595.0) - 1)
@@ -103,17 +101,13 @@ class MFCCExtractor(
         val clean = if (noise == null) mel else Array(mel.size) { t ->
             FloatArray(numFilters) { m -> max(mel[t][m] - noise[m], 0.05f * mel[t][m]) }
         }
-        var floor = 1e-10f
-        if (dynamicRangeDb != null && clean.isNotEmpty()) {
-            val peak = clean.maxOf { fr -> fr.average().toFloat() }
-            floor = max(floor, peak * 10f.pow(-dynamicRangeDb / 10f))
-        }
+        val peak = clean.maxOfOrNull { fr -> fr.average().toFloat() } ?: 0f
+        val floor = max(1e-10f, peak * 10f.pow(-dynamicRangeDb / 10f))
         val logMel = FloatArray(numFilters)
-        val first = if (dropC0) 1 else 0
         return Array(clean.size) { t ->
             for (m in 0 until numFilters) logMel[m] = ln(clean[t][m] + floor)
-            FloatArray(numCoeffs - first) { kk ->
-                val k = kk + first
+            FloatArray(dim) { kk ->
+                val k = kk + 1
                 var acc = 0f
                 for (m in 0 until numFilters) acc += dct[k][m] * logMel[m]
                 acc * lift[k]

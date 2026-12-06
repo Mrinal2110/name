@@ -6,7 +6,6 @@ import com.nameengine.pronunciation.NameDictionary
 import com.nameengine.pronunciation.VariantGenerator
 import com.nameengine.profile.TemplateCodec
 import com.nameengine.recognition.Enrollment
-import com.nameengine.recognition.FeaturePipeline
 import com.nameengine.recognition.MFCCExtractor
 import java.io.File
 import java.nio.ByteBuffer
@@ -31,15 +30,6 @@ fun main(args: Array<String>) {
             }
         }
         "evaluate" -> print(Evaluation.table(Evaluation(File(args[1])).run()))
-        "sweep" -> {
-            // compare front-end settings on the same fixtures; summary = mean FRR / FAR over all rows
-            for (dr in listOf<Float?>(null, 40f, 30f, 25f)) for (lift in listOf(22, 0)) for (c0 in listOf(true, false)) for (ss in listOf(true, false)) {
-                val m = MFCCExtractor(dynamicRangeDb = dr, lifter = lift, dropC0 = c0)
-                val rows = Evaluation(File(args[1]), pipeline = FeaturePipeline(m, spectralSubtraction = ss)).run()
-                val byCond = rows.groupBy { it.condition }.mapValues { (_, r) -> "%.0f/%.1f".format(r.map { it.frr }.average() * 100, r.map { it.far }.average() * 100) }
-                println("dr=$dr lifter=$lift dropC0=$c0 specSub=$ss  FRR/FAR% $byCond")
-            }
-        }
         "enroll" -> {
             val enr = Enrollment()
             fun load(f: File) = Wav.read(f).let { Wav.resample(it.samples, it.sampleRate, 16000) }

@@ -150,7 +150,6 @@ class G2PEngine {
                 if (next == "k" || next == "g" || next == "kh" || next == "gh")
                     return listOf(r("n", w = 0.5), r("ng", w = 0.5, tag = "velar ṅ"))
             }
-            "s" -> if (next == "h") return listOf(r("s", w = 1.0))
         }
         return consonants[g] ?: vowels[g] ?: listOf(r(w = 1.0))
     }

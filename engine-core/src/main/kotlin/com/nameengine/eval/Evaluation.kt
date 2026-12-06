@@ -14,11 +14,8 @@ import kotlin.random.Random
  * Layout: DIR/TARGET/enroll/ and DIR/TARGET/positive/ hold WAVs of the name; DIR/negatives/ holds other words.
  * Negatives whose file name ends in _0 are used for calibration, the rest for testing.
  */
-class Evaluation(
-    private val dir: File,
-    private val seed: Int = 7,
-    private val pipeline: FeaturePipeline = FeaturePipeline(),
-) {
+class Evaluation(private val dir: File, private val seed: Int = 7) {
+    private val pipeline = FeaturePipeline()
     private val enrollment = Enrollment(pipeline)
     private val vad = pipeline.vad
 
@@ -49,7 +46,6 @@ class Evaluation(
     fun bestScore(engine: WakeWordEngine, clip: FloatArray): Float =
         pipeline.process(clip).minOfOrNull { engine.match(it.features).score } ?: Float.POSITIVE_INFINITY
 
-    var verbose = System.getenv("EVAL_VERBOSE") != null
 
     fun run(): List<Row> {
         val rnd = Random(seed)
@@ -87,14 +83,7 @@ class Evaluation(
             for (posDir in listOf("positive_same", "positive_other")) {
             val positives = File(t, posDir).listFiles()!!.sortedBy { it.name }.map { load(it) }
             val label = if (posDir == "positive_same") "same voice" else "other voices"
-            if (verbose) println("${t.name}: LOO pos=${cal.positiveScores.map { "%.1f".format(it) }} calNeg=${cal.negativeScores.sorted().take(6).map { "%.1f".format(it) }}")
             for ((name, noise, snr) in conditions) {
-                if (verbose) {
-                    println("  $name pos=" + positives.map { "%.1f".format(bestScore(engine, corrupt(it, noise, snr))) })
-                    println("  $name segs=" + positives.map { c -> val cc = corrupt(c, noise, snr); pipeline.process(cc).map { "${it.features.size}:" + engine.match(it.features).reason } })
-                    println("  $name tmplLens=" + templates.map { it.size })
-                    println("  $name neg(min5)=" + testNeg.zip(negatives).map { (f, a) -> f.name to bestScore(engine, corrupt(a, noise, snr)) }.sortedBy { it.second }.take(4).map { "${it.first}=${"%.1f".format(it.second)}" })
-                }
                 val fr = positives.count { !detect(engine, corrupt(it, noise, snr)) }
                 val fa = negatives.count { detect(engine, corrupt(it, noise, snr)) }
                 rows += Row(t.name, "$label, $name", fr.toFloat() / positives.size, fa.toFloat() / negatives.size,

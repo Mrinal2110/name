@@ -61,8 +61,6 @@ class Enrollment(val pipeline: FeaturePipeline = FeaturePipeline()) {
         takes: List<FloatArray>,
         negatives: List<FloatArray>,
         augmentSnrDb: Float = 15f,
-        /** Also store the noisy copies as templates (multi-condition templates). Doubles DTW cost. */
-        noisyTemplates: Boolean = false,
         seed: Int = 1,
     ): Result {
         val templates = takes.map { features(it) }
@@ -74,15 +72,7 @@ class Enrollment(val pipeline: FeaturePipeline = FeaturePipeline()) {
             for (i in x.indices) x[i] += (rnd.nextFloat() * 2 - 1) * g
             features(x)
         }
-        if (!noisyTemplates) return Result(templates, calibrate(templates, negatives.map { features(it) }, extraPositives = noisy))
-        // leave-one-TAKE-out: drop both the clean and noisy template of the probed take
-        val all = templates + noisy
-        val n = templates.size
-        val negF = negatives.map { features(it) }
-        fun loo(i: Int, probe: Array<FloatArray>) =
-            WakeWordEngine(all.filterIndexed { j, _ -> j % n != i }, 0f).score(probe)
-        val pos = (0 until n).flatMap { listOf(loo(it, templates[it]), loo(it, noisy[it])) }
-        return Result(all, thresholdFrom(pos, negF.map { WakeWordEngine(all, 0f).score(it) }))
+        return Result(templates, calibrate(templates, negatives.map { features(it) }, extraPositives = noisy))
     }
 
     data class Calibration(
@@ -115,10 +105,7 @@ class Enrollment(val pipeline: FeaturePipeline = FeaturePipeline()) {
             WakeWordEngine(templates.filterIndexed { j, _ -> j != i }, 0f, k).score(probe)
         val pos = templates.indices.map { loo(it, templates[it]) } + extraPositives.indices.map { loo(it, extraPositives[it]) }
         val probe = WakeWordEngine(templates, 0f, k)
-        return thresholdFrom(pos, negatives.map { probe.score(it) }, falseAcceptCost, gapPosition)
-    }
-
-    fun thresholdFrom(pos: List<Float>, neg: List<Float>, falseAcceptCost: Float = 3f, gapPosition: Float = 0.5f): Calibration {
+        val neg = negatives.map { probe.score(it) }
         if (neg.isEmpty()) {
             val mean = pos.average(); val sd = sqrt(pos.map { (it - mean) * (it - mean) }.average())
             val th = (mean + 2.5 * sd).toFloat()

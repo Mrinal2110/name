@@ -8,7 +8,6 @@ package com.nameengine.recognition
 class FeaturePipeline(
     val mfcc: MFCCExtractor = MFCCExtractor(),
     val vad: EnergyVad = EnergyVad(mfcc.sampleRate),
-    val spectralSubtraction: Boolean = true,
 ) {
     data class SegmentFeatures(val startSample: Int, val endSample: Int, val features: Array<FloatArray>)
 
@@ -17,7 +16,7 @@ class FeaturePipeline(
         if (segs.isEmpty()) return emptyList()
         val mel = mfcc.melEnergies(clip)
         val hop = mfcc.hopLen
-        val noise = if (!spectralSubtraction) null else {
+        val noise = run {
             val speech = BooleanArray(mel.size)
             for (s in segs) for (f in (s.start / hop).coerceAtMost(mel.size) until (s.end / hop).coerceAtMost(mel.size)) speech[f] = true
             val idx = mel.indices.filter { !speech[it] }

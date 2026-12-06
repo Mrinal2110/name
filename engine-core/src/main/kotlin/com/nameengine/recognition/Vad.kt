@@ -61,12 +61,6 @@ class EnergyVad(
         return out
     }
 
-    /** Return the longest voiced region, or the whole clip if none is found (used during enrollment). */
-    fun trim(x: FloatArray): FloatArray {
-        val seg = segments(x).maxByOrNull { it.end - it.start } ?: return x
-        return x.copyOfRange(seg.start, seg.end)
-    }
-
     companion object {
         fun rms(x: FloatArray): Float = sqrt(x.fold(0.0) { a, v -> a + v * v } / max(1, x.size)).toFloat()
     }
