@@ -1,0 +1,45 @@
+# Name pronunciation dictionary (seed list, hand-verified against Devanagari spelling).
+# Columns: name<TAB>phones (see Phone.kt)<TAB>stressed syllable index or '-' for default<TAB>native spelling
+mrinal	m r i N aa l	-	मृणाल
+priya	p r i y aa	-	प्रिया
+aarav	aa r a v	-	आरव
+ananya	a n a n y aa	-	अनन्या
+aditya	aa d i t y a	-	आदित्य
+arjun	a r j u n	-	अर्जुन
+rohan	r o h a n	-	रोहन
+rahul	r aa h u l	-	राहुल
+vikram	v i k r a m	-	विक्रम
+sneha	s n e h aa	-	स्नेहा
+divya	d i v y aa	-	दिव्या
+pooja	p uu j aa	-	पूजा
+deepak	d ii p a k	-	दीपक
+amit	a m i t	-	अमित
+sunita	s u n ii t aa	-	सुनीता
+kavita	k a v i t aa	-	कविता
+lakshmi	l a k Sh m ii	-	लक्ष्मी
+krishna	k r i Sh N a	-	कृष्ण
+krishna	k r i Sh N aa	-	कृष्णा
+varun	v a r u N	-	वरुण
+karthik	k aa r t i k	-	कार्तिक
+shruti	sh r u t i	-	श्रुति
+sruthi	sh r u t i	-	श्रुति (South Indian spelling)
+preeti	p r ii t i	-	प्रीति
+nikhil	n i kh i l	-	निखिल
+siddharth	s i d dh aa r th	-	सिद्धार्थ
+ishaan	ii sh aa n	-	ईशान
+gaurav	g au r a v	-	गौरव
+aishwarya	ai sh v a r y aa	-	ऐश्वर्या
+neha	n e h aa	-	नेहा
+manoj	m a n o j	-	मनोज
+suresh	s u r e sh	-	सुरेश
+ramesh	r a m e sh	-	रमेश
+anjali	a n j a l i	-	अंजलि
+meera	m ii r aa	-	मीरा
+tanvi	t a n v ii	-	तन्वी
+harsh	h a r Sh	-	हर्ष
+dhruv	dh r u v	-	ध्रुव
+bhavya	bh a v y aa	-	भव्या
+thakur	Th aa k u r	-	ठाकुर
+ganesh	g a N e sh	-	गणेश
+venkatesh	v e ng k a T e sh	-	वेंकटेश
+nandini	n a n d i n ii	-	नंदिनी
