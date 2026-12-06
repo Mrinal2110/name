@@ -33,3 +33,7 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Generated test audio
+tests/fixtures/
+firmware/host_test/build/
